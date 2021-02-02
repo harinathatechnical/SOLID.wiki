@@ -19,118 +19,92 @@ Benefits of Higher Cohesion:
 The Single Responsibility principle aims at creating highly cohesive classes.
 
 Before going into details let me pick some examples (examples in Java): I would like to design a Reader that would help the client classes to get the information from any source specified- be it File System/Web. So the interface would be:
-	interface Reader
-{ 
-  public String read();
+	
+     interface Reader
+    { 
+      public String read();
    
-  /**
-   * Get the source to read from
-   */
-  public String getSource();
-}
+     /**
+      * Get the source to read from
+      */
+       public String getSource();
+     }
+
 I would want the user to seamlessly use the API for reading files from the file system or from the web/ web document. The next step would be to create implementations to read from the file system and from the web.
 
 	class FileSystemReader implements Reader
-{
-  private String source;
-  public FileSystemReader(String source)
-  {
-    this.source = source;
-  }
-  @override
-  public String getSource()
-  {
-    return this.source;
-  }
-  public String read()
-  {
-    //Read from the source. 
-    //The source is a file in the file system.
-  }
-}
-class HttpReader implements Reader
-{
-  private String source;
-  public HttpReader(String source)
-  {
-    this.source = source;
-  }
-  @override
-  public String getSource()
-  {
-    return this.source;
-  }
-  public String read()
-  {
-    //Read from the source. 
-    //The source is a document in the web.
-  }
-}
+       {
+        private String source;
+        public FileSystemReader(String source)
+        {
+         this.source = source;
+        }
+        @override
+        public String getSource()
+       {
+          return this.source;
+       }
+        public String read()
+       {
+         //Read from the source. 
+        //The source is a file in the file system.
+       }
+    }
+    
+     class HttpReader implements Reader
+    {
+     private String source;
+     public HttpReader(String source)
+     {
+       this.source = source;
+     }
+     @override
+     public String getSource()
+    {
+      return this.source;
+    }
+     public String read()
+    {
+     //Read from the source. 
+     //The source is a document in the web.
+    }
+   }
+
 One way of using these Interfaces and implementations is- The client classes deciding which Implementation to instantiate based on the format of the source. So it would be something like:
-`	class Client`
-`{`
-  `/**`
-   `* This is the consumer of the Reader API`
-   `* @param source Source to read from`
-   `*/`
-  `public void performSomeOperation(String source)`
-  `{`
-    `Reader myReader = null;`
-    `if(source contains "http://")`
-    `{`
-      `//its a web document, create a HttpReader`
-      `myReader = new HttpReader(source);`
-    `}`
-    `else`
-    `{`
-      `myReader = new FileReader(source);`
-    `}`
-    `print(myReader.read());`
-  `}`
-`}`
-All looks good, the classes interact with each other via the API, but you might feel within that something’s not good. Then there comes another requirement where in there can be a third source to read from and you would have to change in all the places where ever such a creation was being done. If you miss out the change in some place then you end up with a broken code, see how fragile your code has become.
-Apart from that your client class knows that HttpReader is used for this and FileReader for that, so you are giving away the type related information about the instance you are using and thereby the client code gets tightly coupled with this type information. This approach can at times break the Open Closed Principle because you end up editing the class each time a new implementation of the interface is added. So there should be some way we can shield this creation of instances, of different implementations of the interface, from user of these interfaces. Yes there are ways and I know by now you must have been waiting to unleash the Factory Method pattern.
+	
+    class Client
+    { 
+     /**
+     * This is the consumer of the Reader API
+     * @param source Source to read from
+     */
+    public void performSomeOperation(String source)
+    {
+      Reader myReader = null;
+      if(source contains "http://")
+      {
+        //its a web document, create a HttpReader
+         myReader = new HttpReader(source);
+       }
+      else
+      {
+        myReader = new FileReader(source);
+      }
+       print(myReader.read());
+      }
+   }
+
+All looks good, the classes interact with each other via the API, but you might feel within that something’s not good. Then there comes another requirement wherein there can be a third source to read from and you would have to change in all the places where ever such a creation was being done. If you miss out on the change someplace then you end up with a broken code, see how fragile your code has become.
+Apart from that your client class knows that HttpReader is used for this and FileReader for that, so you are giving away the type related information about the instance you are using, and thereby the client code gets tightly coupled with this type of information. This approach can at times break the Open-Closed Principle because you end up editing the class each time a new implementation of the interface is added. So there should be some way we can shield this creation of instances, of different implementations of the interface, from users of these interfaces. Yes, there are ways and I know by now you must have been waiting to unleash the Factory Method pattern.
 So how can the above code be modified to use a Factory
-1
-2
-3
-4
-5
-6
-7
-8
-9
-10
-11
-12
-13
-14
-15
-16
-17
-18
-19
-20
-21
-22
-23
-24
-25
-26
-27
-28
-29
-30
-31
-32
-33
-34	/**
- * Factory to get the instance of Reader implementation
- */
-class ReaderFactory
-{
-  public static getReader(String source)
-  {
+
+	/**
+      * Factory to get the instance of Reader implementation
+      */
+   class ReaderFactory
+   {
+    public static getReader(String source)
+    {
     if( source contains http)
     {
       return new HttpReader(source);
@@ -143,11 +117,11 @@ class ReaderFactory
     {
       return new FileReader(source);
     }
+   } 
   }
-}
  
-class Client
-{
+   class Client
+  {
   /**
    * This is the consumer of the Reader API
    * @param source Source to read from
@@ -156,7 +130,8 @@ class Client
   {
     Reader myReader = ReaderFacotry.getReader(source);
     print(myReader.read());
-  }
-}
-See how simple the Client code has become, no type related noise, the user would not need to know what type of instance is being used and hence keep itself less coupled with the type. The factory method takes care of seeing which implementation to return to the client code based on the pattern in the source string. This way we end up having a less coupled code in terms of the coupling due to exposing the type information. And now when there comes a new requirement for a new reader for a new source then you know where you have to make the change and the change would be only in one place. You can see that your code is less fragile and also you have eliminated unwanted redundancy from the code.
+   }
+ }
+
+See how simple the Client code has become, no type-related noise, the user would not need to know what type of instance is being used and hence keep itself less coupled with the type. The factory method takes care of seeing which implementation to return to the client code based on the pattern in the source string. This way we end up having a less coupled code in terms of the coupling due to exposing the type of information. And now when there comes a new requirement for a new reader for a new source then you know where you have to make the change and the change would be only in one place. You can see that your code is less fragile and also you have eliminated unwanted redundancy from the code.
 One thing to keep in mind is that encapsulation is not only data hiding but also hiding the type related information from the user.

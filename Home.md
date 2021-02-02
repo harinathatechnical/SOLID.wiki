@@ -2,10 +2,10 @@
 
 Cohesion and Coupling deal with the quality of an OO design. Generally, the good OO design should be loosely coupled and highly cohesive. Lot of the design principles, design patterns that have been created are based on the idea of “Loose coupling and high cohesion”.
 The aim of the design should be to make the application:
-•	easier to develop
-•	easier to maintain
-•	easier to add new features
-•	less Fragile.
+* •	easier to develop
+* •	easier to maintain
+* •	easier to add new features
+* •	less Fragile.
 
 Coupling:
 Coupling is the degree to which one class knows about another class. Let us consider two classes class A and class B. If class A knows class B through its interface only i.e it interacts with class B through its API then class A and class B are said to be loosely coupled.
@@ -101,37 +101,37 @@ So how can the above code be modified to use a Factory
 	/**
       * Factory to get the instance of Reader implementation
       */
-   class ReaderFactory
-   {
-    public static getReader(String source)
-    {
-    if( source contains http)
-    {
-      return new HttpReader(source);
+      class ReaderFactory
+      {
+       public static getReader(String source)
+      {
+      if( source contains HTTP)
+       {
+       return new HttpReader(source);
+      }
+      else if(someother condition)
+      {
+       return new SomeReader(source);
+     }
+     else
+     {
+       return new FileReader(source);
+     } 
+     } 
     }
-    else if(someother condition)
-    {
-      return new SomeReader(source);
-    }
-    else
-    {
-      return new FileReader(source);
-    }
-   } 
-  }
  
-   class Client
-  {
-  /**
-   * This is the consumer of the Reader API
-   * @param source Source to read from
-   */
-  public void performSomeOperation(String source)
-  {
-    Reader myReader = ReaderFacotry.getReader(source);
-    print(myReader.read());
+    class Client
+    {
+     /**
+     * This is the consumer of the Reader API
+     * @param source Source to read from
+     */
+     public void performSomeOperation(String source)
+     {
+       Reader myReader = ReaderFacotry.getReader(source);
+       print(myReader.read());
+     }
    }
- }
 
 See how simple the Client code has become, no type-related noise, the user would not need to know what type of instance is being used and hence keep itself less coupled with the type. The factory method takes care of seeing which implementation to return to the client code based on the pattern in the source string. This way we end up having a less coupled code in terms of the coupling due to exposing the type of information. And now when there comes a new requirement for a new reader for a new source then you know where you have to make the change and the change would be only in one place. You can see that your code is less fragile and also you have eliminated unwanted redundancy from the code.
 One thing to keep in mind is that encapsulation is not only data hiding but also hiding the type related information from the user.

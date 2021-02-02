@@ -131,7 +131,7 @@ So how can the above code be modified to use a Factory
        Reader myReader = ReaderFacotry.getReader(source);
        print(myReader.read());
      }
-   }
+    }
 
 See how simple the Client code has become, no type-related noise, the user would not need to know what type of instance is being used and hence keep itself less coupled with the type. The factory method takes care of seeing which implementation to return to the client code based on the pattern in the source string. This way we end up having a less coupled code in terms of the coupling due to exposing the type of information. And now when there comes a new requirement for a new reader for a new source then you know where you have to make the change and the change would be only in one place. You can see that your code is less fragile and also you have eliminated unwanted redundancy from the code.
 One thing to keep in mind is that encapsulation is not only data hiding but also hiding the type related information from the user.
